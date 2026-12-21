@@ -1,17 +1,14 @@
-import type { Plugin } from "@opencode-ai/plugin";
-import { createConfigHook } from "./config";
+import { Plugin } from "@opencode/plugin";
+import { applyOpenSpecAgents } from "./agents";
 import { isOpenSpecProject } from "./utils/detection";
 
-const OpenSpecPlugin: Plugin = async (ctx) => {
-  const isActive = await isOpenSpecProject(ctx);
+export default Plugin.define({
+  id: "openspec",
+  async setup(ctx) {
+    if (!isOpenSpecProject(ctx.location.directory)) {
+      return;
+    }
 
-  if (!isActive) {
-    return {};
-  }
-
-  return {
-    config: createConfigHook(ctx),
-  };
-};
-
-export default OpenSpecPlugin;
+    await ctx.agent.transform(applyOpenSpecAgents);
+  },
+});
